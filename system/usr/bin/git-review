@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+review_commit() {
+	local commit="$1"
+
+	while true; do
+		sel="$(
+			git diff --name-status "$commit" |
+				sed 's/^M\t/Modified /; s/^A\t/Added    /; s/^D\t/Deleted  /' | fzf
+		)" || break
+		IFS=' ' read -r _ file <<<"$sel"
+		git difftool "$commit" -- "$file"
+	done
+}
+
+review_commit "$@"
